@@ -25,11 +25,11 @@ public class GameEngine implements Observer {
     public void setCurrentRoom() {
         int nextRoomNumber = currentRoom.getRoomNumber() + 1;
         String nextRoomNumberStr = Integer.toString(nextRoomNumber);
-        File nextRoom = new File(ROOMS_DIRECTORY + "/room" + nextRoomNumberStr +".txt");
-        if(nextRoom.exists()){
-            currentRoom=Room.readRoom(nextRoom);
-        }else{
-            //escrever o comportanebto restart quando nao ha nivel novo
+        File nextRoom = new File(ROOMS_DIRECTORY + "/room" + nextRoomNumberStr + ".txt");
+        if (nextRoom.exists()) {
+            currentRoom = Room.readRoom(nextRoom);
+        } else {
+            System.out.println("O jogo foi completo");
         }
     }
 
@@ -49,8 +49,11 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
-                getPlayer().move(d);
+                currentRoom.movePlayer(d);
                 currentRoom.checkRules();
+                if (currentRoom.isWon()) {
+                    setCurrentRoom();
+                }
                 updateGUI();
             }
         }
@@ -72,8 +75,9 @@ public class GameEngine implements Observer {
         }
     }
 
-
-    public Baba getPlayer() {
+    public Baba getPlayer(){
         return currentRoom.getPlayer();
     }
 }
+
+

@@ -1,6 +1,6 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
@@ -9,8 +9,11 @@ import pt.iscte.poo.utils.Vector2D;
 import java.util.List;
 
 public class Box extends GameObject implements Solid, Movable {
-    public Box(Point2D position) {
-        super(position, 1);
+    private boolean boxIsMovable;
+
+
+    public Box(Point2D position, Room currentRoom) {
+        super(position, 1, currentRoom);
     }
 
     public String getName() {
@@ -23,22 +26,29 @@ public class Box extends GameObject implements Solid, Movable {
         Vector2D direction = d.asVector();
         Point2D boxFinalPosition = boxPosition.plus(direction);
 
-        if( GameEngine.getInstance().getCurrentRoom().positionIsMovable(boxFinalPosition)){
-            List<ImageTile> objects = GameEngine.getInstance().getCurrentRoom().getObjectsInAPosition(boxFinalPosition);
-            Movable movable=null;
-            for(ImageTile object : objects){
-                if (object instanceof Movable){
-                    movable= (Movable) object;
+        if (currentRoom.positionIsMovable(boxFinalPosition)) {
+            List<ImageTile> objects = currentRoom.getObjectsInAPosition(boxFinalPosition);
+            Movable movable = null;
+            for (ImageTile object : objects) {
+                if (object instanceof Movable) {
+                    movable = (Movable) object;
                 }
             }
             movable.move(d);
         }
 
-        if (!GameEngine.getInstance().getCurrentRoom().positionIsStop(boxFinalPosition)) {
+        if (!currentRoom.positionIsStop(boxFinalPosition)) {
             position = boxFinalPosition;
         }
     }
 
+    @Override
+    public boolean isMovable() {
+        return currentRoom.isBoxMove();
+    }
 
-
+    @Override
+    public boolean isSolid(){
+        return currentRoom.isBoxStop();
+    }
 }

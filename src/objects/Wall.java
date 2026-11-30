@@ -13,4 +13,9 @@ public class Wall extends GameObject implements Solid{
         return "wall";
     }
 
+    @Override
+    public boolean isSolid(){
+        return true;
+    }
+
 }

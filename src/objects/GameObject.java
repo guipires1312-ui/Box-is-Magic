@@ -1,5 +1,6 @@
 package objects;
 
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
@@ -8,11 +9,19 @@ public abstract class GameObject implements ImageTile {
 
     Point2D position;
     final int layer;
+    protected Room currentRoom;
 
-    public GameObject(Point2D position,int layer){
+    public GameObject(Point2D position,int layer, Room currentRoom){
         this.position=position;
         this.layer=layer;
+        this.currentRoom=currentRoom;
     }
+
+    public GameObject(Point2D position, int layer) {
+        this.position = position;
+        this.layer=layer;
+    }
+
 
     public Point2D getPosition(){
         return position;

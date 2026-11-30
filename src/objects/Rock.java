@@ -1,6 +1,7 @@
 package objects;
 
 import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
@@ -9,8 +10,8 @@ import pt.iscte.poo.utils.Vector2D;
 import java.util.List;
 
 public class Rock extends GameObject implements Solid, Movable {
-    public Rock(Point2D position) {
-        super(position, 1);
+    public Rock(Point2D position, Room currentRoom) {
+        super(position, 1, currentRoom);
     }
 
     public String getName() {
@@ -23,8 +24,8 @@ public class Rock extends GameObject implements Solid, Movable {
         Vector2D direction = d.asVector();
         Point2D rockFinalPosition = rockPosition.plus(direction);
 
-        if( GameEngine.getInstance().getCurrentRoom().positionIsMovable(rockFinalPosition)){
-            List<ImageTile> objects = GameEngine.getInstance().getCurrentRoom().getObjectsInAPosition(rockFinalPosition);
+        if( currentRoom.positionIsMovable(rockFinalPosition)){
+            List<ImageTile> objects = currentRoom.getObjectsInAPosition(rockFinalPosition);
             Movable rock=null;
             for(ImageTile object : objects){
                 if (object instanceof Movable){
@@ -34,10 +35,20 @@ public class Rock extends GameObject implements Solid, Movable {
             rock.move(d);
         }
 
-
-
-        if (!GameEngine.getInstance().getCurrentRoom().positionIsStop(rockFinalPosition)) {
+        if (!currentRoom.positionIsStop(rockFinalPosition)) {
             position = rockFinalPosition;
         }
     }
+
+    @Override
+    public boolean isMovable(){
+        return true;
+    }
+
+    @Override
+    public boolean isSolid(){
+        return true;
+    }
+
+
 }

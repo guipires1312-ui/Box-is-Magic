@@ -1,20 +1,20 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
-import java.util.Random;
 
 public class Baba extends GameObject {
 
     private String direction = "r";
 
-    public Baba(Point2D position) {
-        super(position, 2);
+    public Baba(Point2D position, Room currentRoom) {//adicionar como atributo rooom
+        super(position, 2, currentRoom);
+
     }
 
     public void setDirection(String direction) {
@@ -27,30 +27,29 @@ public class Baba extends GameObject {
     }
 
     public void move(Direction d) {
-        this.direction=directionToString(d);
+        this.direction = directionToString(d);
         Point2D babaPosition = this.getPosition();
         Vector2D direction = d.asVector();
         Point2D babaFinalPosition = babaPosition.plus(direction);
 
-        if(GameEngine.getInstance().getCurrentRoom().positionIsWin(babaFinalPosition)){
-            GameEngine.getInstance().setCurrentRoom();
+        if (currentRoom.positionIsWin(babaFinalPosition)) {
+            currentRoom.setWon();
         }
 
-        if(GameEngine.getInstance().getCurrentRoom().positionIsMovable(babaFinalPosition) ){
-            List<ImageTile> objects = GameEngine.getInstance().getCurrentRoom().getObjectsInAPosition(babaFinalPosition);
-            Movable movable=null;
-            for(ImageTile object : objects){
-                if (object instanceof Movable){
-                    movable= (Movable) object;
+        if (currentRoom.positionIsMovable(babaFinalPosition)) {
+            List<ImageTile> objects = currentRoom.getObjectsInAPosition(babaFinalPosition);
+            Movable movable = null;
+            for (ImageTile object : objects) {
+                if (object instanceof Movable) {
+                    movable = (Movable) object;
                 }
             }
-            movable.move(d);
+                movable.move(d);
         }
 
-        if (!GameEngine.getInstance().getCurrentRoom().positionIsStop(babaFinalPosition)) {
+        if (!currentRoom.positionIsStop(babaFinalPosition)) {
             position = babaFinalPosition;
         }
-
 
     }
 }

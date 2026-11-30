@@ -3,15 +3,17 @@ package pt.iscte.poo.game;
 import java.util.Scanner;
 
 import objects.*;
-import pt.iscte.poo.gui.ImageGUI;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 import pt.iscte.poo.gui.ImageTile;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
+import pt.iscte.poo.utils.Vector2D;
 
+import static objects.Word.WordList.*;
 import static pt.iscte.poo.utils.Direction.*;
 
 public class Room {
@@ -20,6 +22,9 @@ public class Room {
     private String roomName;
     private Baba player;
     private boolean boxIsWin;
+    private boolean boxIsMove;
+    private boolean boxIsStop;
+    private boolean isWon = false;
 
     public Room() {
         objects = new ArrayList<>();
@@ -31,6 +36,14 @@ public class Room {
 
     public String getName() {
         return roomName;
+    }
+
+    public boolean isBoxMove() {
+        return boxIsMove;
+    }
+
+    public boolean isBoxStop(){
+        return boxIsStop;
     }
 
     public int getRoomNumber() {
@@ -96,7 +109,7 @@ public class Room {
 
                 switch (objectName) {
                     case "baba":
-                        Baba baba = new Baba(position);
+                        Baba baba = new Baba(position, r);
                         r.addObject(baba);
                         if (lineSplit.length > 3) {
                             baba.setDirection(lineSplit[3]);
@@ -104,31 +117,31 @@ public class Room {
                         r.player = baba;
                         break;
                     case "rock":
-                        r.addObject(new Rock(position));
+                        r.addObject(new Rock(position, r));
                         break;
                     case "bomb":
                         r.addObject(new Bomb(position));
                         break;
                     case "box":
-                        r.addObject(new Box(position));
+                        r.addObject(new Box(position, r));
                         break;
                     case "flag":
-                        r.addObject(new Flag(position));
+                        r.addObject(new Flag(position, r));
                         break;
                     case "wordBox":
-                        r.addObject(new WordBox(position));
+                        r.addObject(new Word(position, BOX, r));
                         break;
                     case "wordIs":
-                        r.addObject(new WordIs(position));
+                        r.addObject(new Word(position, IS, r));
                         break;
                     case "wordWin":
-                        r.addObject(new WordWin(position));
+                        r.addObject(new Word(position, WIN, r));
                         break;
                     case "wordMove":
-                        r.addObject(new WordMove(position));
+                        r.addObject(new Word(position, MOVE, r));
                         break;
                     case "wordStop":
-                        r.addObject(new WordStop(position));
+                        r.addObject(new Word(position, STOP, r));
                         break;
                 }
             }
@@ -159,7 +172,7 @@ public class Room {
     public boolean positionIsStop(Point2D position) {
         List<ImageTile> objects = getObjectsInAPosition(position);
         for (ImageTile object : objects) {
-            if (object instanceof Solid) {
+            if (object instanceof Solid && ((Solid) object).isSolid()) {
                 return true;
             }
         }
@@ -169,7 +182,7 @@ public class Room {
     public boolean positionIsMovable(Point2D position) {
         List<ImageTile> objects = getObjectsInAPosition(position);
         for (ImageTile object : objects) {
-            if (object instanceof Movable) {
+            if (object instanceof Movable && ((Movable) object).isMovable()) {
                 return true;
             }
         }
@@ -183,27 +196,42 @@ public class Room {
                 return true;
             }
 
-            if(object instanceof Box && this.boxIsWin){
+            if (object instanceof Box && this.boxIsWin) {
                 return true;
             }
         }
         return false;
     }
 
+
     public void checkRules() {
         boxIsWin = false;
+        boxIsStop = false;
+        boxIsMove = false;
 
         for (ImageTile object : objects) {
-            if (object instanceof WordIs) {
-                WordIs is = (WordIs) object;
+            if (object instanceof Word) {
+                Word is = (Word) object;
+                if (is.getWord() == IS) {
 
-                Point2D leftPos = is.getPosition().plus(LEFT.asVector());
-                Point2D rightPos = is.getPosition().plus(RIGHT.asVector());
-                Point2D upPos = is.getPosition().plus(UP.asVector());
-                Point2D downPos = is.getPosition().plus(DOWN.asVector());
+                    Point2D leftPos = is.getPosition().plus(LEFT.asVector());
+                    Point2D rightPos = is.getPosition().plus(RIGHT.asVector());
+                    Point2D upPos = is.getPosition().plus(UP.asVector());
+                    Point2D downPos = is.getPosition().plus(DOWN.asVector());
 
-                if (hasWordBox(leftPos) && hasWordWin(rightPos) || hasWordBox(upPos) && hasWordWin(downPos)) {
-                    boxIsWin = true;
+//Verifica BoxIsWin
+                    if (hasWordBox(leftPos) && hasWordWin(rightPos) || hasWordBox(upPos) && hasWordWin(downPos)) {
+                        boxIsWin = true;
+                    }
+
+//Verifica BoxIsMove
+                    if (hasWordBox(leftPos) && hasWordMove(rightPos) || hasWordBox(upPos) && hasWordMove(downPos)) {
+                        boxIsMove = true;
+                    }
+//Verifica BoxIsStop
+                    if (hasWordBox(leftPos) && hasWordStop(rightPos) || hasWordBox(upPos) && hasWordStop(downPos)) {
+                        boxIsStop = true;
+                    }
                 }
             }
         }
@@ -213,22 +241,69 @@ public class Room {
         List<ImageTile> objects = getObjectsInAPosition(position);
 
         for (ImageTile object : objects) {
-            if (object instanceof WordBox) {
-                return true;
+            if (object instanceof Word) {
+                Word objectWord = (Word) object;
+                if (objectWord.getWord() == BOX) {
+                    return true;
+                }
             }
         }
         return false;
     }
 
     public boolean hasWordWin(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);;
+        List<ImageTile> objects = getObjectsInAPosition(position);
 
         for (ImageTile object : objects) {
-            if (object instanceof WordWin) {
-                return true;
+            if (object instanceof Word) {
+                Word objectWord = (Word) object;
+                if (objectWord.getWord() == WIN) {
+                    return true;
+                }
             }
         }
         return false;
     }
+
+    public boolean hasWordMove(Point2D position) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+
+        for (ImageTile object : objects) {
+            if (object instanceof Word) {
+                Word objectWord = (Word) object;
+                if (objectWord.getWord() == MOVE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean hasWordStop(Point2D position) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+
+        for (ImageTile object : objects) {
+            if (object instanceof Word) {
+                Word objectWord = (Word) object;
+                if (objectWord.getWord() == STOP) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void setWon() {
+        isWon = true;
+    }
+
+    public boolean isWon() {
+        return isWon;
+    }
+
+    public void movePlayer(Direction d) {
+        player.move(d);
+    }
+
 
 }
