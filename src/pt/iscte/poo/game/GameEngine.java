@@ -29,7 +29,7 @@ public class GameEngine implements Observer {
         if (nextRoom.exists()) {
             currentRoom = Room.readRoom(nextRoom);
         } else {
-            System.out.println("O jogo foi completo");
+            restartGame();
         }
     }
 
@@ -58,6 +58,9 @@ public class GameEngine implements Observer {
         while (lastTickProcessed < t) {
             processTick();
         }
+        if(currentRoom.isPlayerDead()){
+            restartGame();
+        }
         ImageGUI.getInstance().update();
     }
 
@@ -76,6 +79,11 @@ public class GameEngine implements Observer {
 
     public Baba getPlayer() {
         return currentRoom.getPlayer();
+    }
+
+    private void restartGame(){
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + currentRoom.getRoomNumber() + ".txt"));
+        updateGUI();
     }
 }
 

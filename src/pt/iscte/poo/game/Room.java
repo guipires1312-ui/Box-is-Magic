@@ -24,6 +24,7 @@ public class Room {
     private boolean boxIsMove;
     private boolean boxIsStop;
     private boolean isWon = false;
+    private boolean isPlayerDead = false;
 
     public Room() {
         objects = new ArrayList<>();
@@ -315,7 +316,9 @@ public class Room {
                         if(object instanceof Wall){
                             this.objects.remove(object);
                             this.objects.add(new CrackedWall(currentPos));
-                        }else if(object instanceof Baba){
+                        }else if(object instanceof Baba) {
+                            isPlayerDead=true;
+                        }else{
                             this.objects.remove(object);
                         }
                     }
@@ -351,6 +354,12 @@ public class Room {
         }
     }
 
+    public boolean isPlayerDead(){
+        if(boxIsStop && boxIsMove || boxIsMove && boxIsWin){
+            return true;
+        }
+        return this.isPlayerDead;
+    }
 
 
 }

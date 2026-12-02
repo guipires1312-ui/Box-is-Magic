@@ -47,17 +47,6 @@ public class Word extends GameObject implements Movable, Solid{
         Vector2D direction = d.asVector();
         Point2D wordFinalPosition = wordPosition.plus(direction);
 
-        if( currentRoom.positionIsMovable(wordFinalPosition)){
-            List<ImageTile> objects = currentRoom.getObjectsInAPosition(wordFinalPosition);
-            Movable word=null;
-            for(ImageTile object : objects){
-                if (object instanceof Movable){
-                    word= (Movable) object;
-                }
-            }
-            word.move(d);
-        }
-
         if (!currentRoom.positionIsStop(wordFinalPosition)) {
             position = wordFinalPosition;
         }
