@@ -37,9 +37,6 @@ public class GameEngine implements Observer {
         return INSTANCE;
     }
 
-    public Room getCurrentRoom() {
-        return currentRoom;
-    }
 
     @Override
     public void update(Observed source) {
@@ -65,6 +62,8 @@ public class GameEngine implements Observer {
     }
 
     private void processTick() {
+        currentRoom.processTickForBomb();
+        updateGUI();
         lastTickProcessed++;
     }
 
@@ -75,7 +74,7 @@ public class GameEngine implements Observer {
         }
     }
 
-    public Baba getPlayer(){
+    public Baba getPlayer() {
         return currentRoom.getPlayer();
     }
 }

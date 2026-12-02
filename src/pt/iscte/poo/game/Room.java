@@ -11,7 +11,6 @@ import java.util.List;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
-import pt.iscte.poo.utils.Vector2D;
 
 import static objects.Word.WordList.*;
 import static pt.iscte.poo.utils.Direction.*;
@@ -120,7 +119,7 @@ public class Room {
                         r.addObject(new Rock(position, r));
                         break;
                     case "bomb":
-                        r.addObject(new Bomb(position));
+                        r.addObject(new Bomb(position, r));
                         break;
                     case "box":
                         r.addObject(new Box(position, r));
@@ -304,6 +303,54 @@ public class Room {
     public void movePlayer(Direction d) {
         player.move(d);
     }
+
+    public void explosion(Point2D bombPosition){
+        Point2D initPos = new Point2D(bombPosition.getX()-1, bombPosition.getY()-1);
+        for(int i=initPos.getY() ; i<initPos.getY()+3 ; i++){
+            for(int j=initPos.getX() ; j<initPos.getX()+3 ; j++){
+                Point2D currentPos = new Point2D(j,i);
+                List<ImageTile> objectsInPos = getObjectsInAPosition(currentPos);
+                for(ImageTile object : objectsInPos){
+                    if(object.getLayer() > 0){
+                        if(object instanceof Wall){
+                            this.objects.remove(object);
+                            this.objects.add(new CrackedWall(currentPos));
+                        }else if(object instanceof Baba){
+                            this.objects.remove(object);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean positionIsBomb(Point2D bombPos){
+        List<ImageTile> objectsInPos = getObjectsInAPosition(bombPos);
+        for(ImageTile object : objectsInPos){
+            if(object instanceof Bomb){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void processTickForBomb(){
+        List<Bomb> bombs = new ArrayList<>();
+        for(ImageTile object : this.objects){
+            if(object instanceof Bomb){
+                bombs.add((Bomb) object);
+            }
+        }
+        for(Bomb bomb : bombs){
+            if(bomb.isActive()){
+                bomb.subBombCount();
+                if(bomb.getBombCount()<=0){
+                    this.explosion(bomb.getPosition());
+                }
+            }
+        }
+    }
+
 
 
 }

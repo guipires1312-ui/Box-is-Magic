@@ -12,6 +12,7 @@ public class Baba extends GameObject {
 
     private String direction = "r";
 
+
     public Baba(Point2D position, Room currentRoom) {//adicionar como atributo rooom
         super(position, 2, currentRoom);
 
@@ -31,15 +32,25 @@ public class Baba extends GameObject {
         Point2D babaPosition = this.getPosition();
         Vector2D direction = d.asVector();
         Point2D babaFinalPosition = babaPosition.plus(direction);
+        List<ImageTile> objectsInThePosition = currentRoom.getObjectsInAPosition(babaFinalPosition);
 
         if (currentRoom.positionIsWin(babaFinalPosition)) {
             currentRoom.setWon();
         }
 
+        if(currentRoom.positionIsBomb(babaFinalPosition)){
+            Bomb bomb=null;
+            for(ImageTile object : objectsInThePosition){
+                if(object instanceof Bomb){
+                    bomb=(Bomb) object;
+                }
+            }
+            bomb.setBombIsActive();
+        }
+
         if (currentRoom.positionIsMovable(babaFinalPosition)) {
-            List<ImageTile> objects = currentRoom.getObjectsInAPosition(babaFinalPosition);
             Movable movable = null;
-            for (ImageTile object : objects) {
+            for (ImageTile object : objectsInThePosition) {
                 if (object instanceof Movable) {
                     movable = (Movable) object;
                 }
@@ -50,6 +61,5 @@ public class Baba extends GameObject {
         if (!currentRoom.positionIsStop(babaFinalPosition)) {
             position = babaFinalPosition;
         }
-
     }
 }

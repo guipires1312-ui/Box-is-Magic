@@ -22,6 +22,7 @@ rock,10,8
 rock,9,10
 rock,5,4
 bomb,8,10
+bomb,4,5
 box,15,11
 box,11,14
 flag,20,4
