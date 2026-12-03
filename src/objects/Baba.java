@@ -14,7 +14,7 @@ public class Baba extends GameObject {
 
 
     public Baba(Point2D position, Room currentRoom) {//adicionar como atributo rooom
-        super(position, 2, currentRoom);
+        super(position, 20, currentRoom);
 
     }
 
@@ -33,6 +33,12 @@ public class Baba extends GameObject {
         Vector2D direction = d.asVector();
         Point2D babaFinalPosition = babaPosition.plus(direction);
         List<ImageTile> objectsInThePosition = currentRoom.getObjectsInAPosition(babaFinalPosition);
+
+        if(currentRoom.positionIsHole(babaFinalPosition)){
+            if(currentRoom.positionIsOpenHole(babaFinalPosition)){
+                currentRoom.setPlayerDead();
+            }
+        }
 
         if (currentRoom.positionIsWin(babaFinalPosition)) {
             currentRoom.setWon();

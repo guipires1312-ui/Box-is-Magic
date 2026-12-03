@@ -11,7 +11,7 @@ import java.util.List;
 
 public class Rock extends GameObject implements Solid, Movable {
     public Rock(Point2D position, Room currentRoom) {
-        super(position, 1, currentRoom);
+        super(position, 2, currentRoom);
     }
 
     public String getName() {
