@@ -24,6 +24,11 @@ public class Rock extends GameObject implements Solid, Movable {
         Vector2D direction = d.asVector();
         Point2D rockFinalPosition = rockPosition.plus(direction);
 
+        if(currentRoom.positionIsAcid(rockFinalPosition)){
+            currentRoom.removeObject(this);
+            return;
+        }
+
         if( currentRoom.positionIsMovable(rockFinalPosition)){
             List<ImageTile> objects = currentRoom.getObjectsInAPosition(rockFinalPosition);
             Movable rock=null;

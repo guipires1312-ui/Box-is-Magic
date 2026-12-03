@@ -54,6 +54,10 @@ public class Baba extends GameObject {
             bomb.setBombIsActive();
         }
 
+        if(currentRoom.positionIsAcid(babaFinalPosition)){
+            currentRoom.setPlayerDead();
+        }
+
         if (currentRoom.positionIsMovable(babaFinalPosition)) {
             Movable movable = null;
             for (ImageTile object : objectsInThePosition) {

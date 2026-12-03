@@ -143,6 +143,10 @@ public class Room {
                     case "wordStop":
                         r.addObject(new Word(position, STOP, r));
                         break;
+
+                    case "acid":
+                        r.addObject(new Acid(position, r));
+                        break;
                 }
             }
             scan.close();
@@ -208,6 +212,17 @@ public class Room {
 
         for (ImageTile object : objectsInPos) {
             if (object instanceof Hole) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean positionIsAcid(Point2D position){
+        List<ImageTile> objectsInPos = this.getObjectsInAPosition(position);
+
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Acid) {
                 return true;
             }
         }
@@ -380,9 +395,11 @@ public class Room {
         if (this.positionIsHole(holePos)) {
             if (this.positionIsBox(holePos)) {
                 return false;
+            }else{
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     public boolean positionIsBox(Point2D boxPos) {
@@ -412,12 +429,16 @@ public class Room {
             if (positionIsOpenHole(hole.getPosition())) {
                 List<ImageTile> objectsInPos = this.getObjectsInAPosition(hole.getPosition());
                 for (ImageTile object : objectsInPos) {
-                    if (object.getLayer() > 1) {
+                    if (!(object instanceof Hole || object instanceof Dirt)) {
                         this.objects.remove(object);
                     }
                 }
             }
         }
+    }
+
+    public void removeObject(Object object){
+        objects.remove(object);
     }
 
 
