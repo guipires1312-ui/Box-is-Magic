@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
-
 public class HighScores {
 
     private static final String FILE_NAME = "highscores.txt";
@@ -16,14 +15,10 @@ public class HighScores {
 
     private List<Score> scores = new ArrayList<>();
 
-
     public HighScores() {
         load();
     }
 
-    /**
-     * Le o ficheiro linha a linha. Ignora linhas invalidas. Se o ficheiro nao existir, nao faz nada.
-     */
     private void load() {
         File f = new File(FILE_NAME);
         if (!f.exists()) {
@@ -47,8 +42,11 @@ public class HighScores {
         Collections.sort(scores);
     }
 
+    public void add(String name, int seconds, int moves) {
+        add(new Score(name, seconds, moves));
+    }
 
-    public void add(Score s) {
+    private void add(Score s) {
         scores.add(s);
         Collections.sort(scores);
         if (scores.size() > MAX_SCORES) {

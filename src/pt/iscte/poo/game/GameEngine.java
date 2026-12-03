@@ -17,7 +17,6 @@ public class GameEngine implements Observer {
     private Room currentRoom;
     private int lastTickProcessed = 0;
 
-
     private int levelMoves = 0;
     private int totalMoves = 0;
     private long startTime = System.currentTimeMillis();
@@ -28,7 +27,6 @@ public class GameEngine implements Observer {
         updateGUI();
         updateStatusBar();
     }
-
 
     public void setCurrentRoom() {
         int nextRoomNumber = currentRoom.getRoomNumber() + 1;
@@ -54,15 +52,15 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
-                levelMoves++; // NOVO
-                totalMoves++; // NOVO
+                levelMoves++;
+                totalMoves++;
                 currentRoom.movePlayer(d);
                 currentRoom.checkRules();
                 if (currentRoom.isWon()) {
                     setCurrentRoom();
                 }
                 updateGUI();
-                updateStatusBar(); // NOVO
+                updateStatusBar();
             }
         }
         int t = ImageGUI.getInstance().getTicks();
@@ -97,10 +95,9 @@ public class GameEngine implements Observer {
 
     private void restartGame() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + currentRoom.getRoomNumber() + ".txt"));
-        levelMoves = 0; // NOVO
+        levelMoves = 0;
         updateGUI();
     }
-
 
     private int elapsedSeconds() {
         return (int) ((System.currentTimeMillis() - startTime) / 1000);
@@ -121,7 +118,7 @@ public class GameEngine implements Observer {
         if (name == null || name.trim().isEmpty()) {
             name = "Anonimo";
         }
-        highScores.add(new Score(name.trim(), seconds, totalMoves));
+        highScores.add(name.trim(), seconds, totalMoves);
         ImageGUI.getInstance().showMessage("Highscores", highScores.toDisplayString());
 
         levelMoves = 0;
