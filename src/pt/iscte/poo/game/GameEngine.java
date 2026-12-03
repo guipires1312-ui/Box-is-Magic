@@ -17,10 +17,18 @@ public class GameEngine implements Observer {
     private Room currentRoom;
     private int lastTickProcessed = 0;
 
+
+    private int levelMoves = 0;
+    private int totalMoves = 0;
+    private long startTime = System.currentTimeMillis();
+    private final HighScores highScores = new HighScores();
+
     private GameEngine() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI();
+        updateStatusBar();
     }
+
 
     public void setCurrentRoom() {
         int nextRoomNumber = currentRoom.getRoomNumber() + 1;
@@ -28,15 +36,15 @@ public class GameEngine implements Observer {
         File nextRoom = new File(ROOMS_DIRECTORY + "/room" + nextRoomNumberStr + ".txt");
         if (nextRoom.exists()) {
             currentRoom = Room.readRoom(nextRoom);
+            levelMoves = 0;
         } else {
-            restartGame();
+            endGame();
         }
     }
 
     public static GameEngine getInstance() {
         return INSTANCE;
     }
-
 
     @Override
     public void update(Observed source) {
@@ -46,19 +54,22 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
+                levelMoves++; // NOVO
+                totalMoves++; // NOVO
                 currentRoom.movePlayer(d);
                 currentRoom.checkRules();
                 if (currentRoom.isWon()) {
                     setCurrentRoom();
                 }
                 updateGUI();
+                updateStatusBar(); // NOVO
             }
         }
         int t = ImageGUI.getInstance().getTicks();
         while (lastTickProcessed < t) {
             processTick();
         }
-        if(currentRoom.isPlayerDead()){
+        if (currentRoom.isPlayerDead()) {
             restartGame();
         }
         ImageGUI.getInstance().update();
@@ -67,6 +78,7 @@ public class GameEngine implements Observer {
     private void processTick() {
         currentRoom.processTickForBomb();
         updateGUI();
+        updateStatusBar();
         lastTickProcessed++;
     }
 
@@ -81,10 +93,40 @@ public class GameEngine implements Observer {
         return currentRoom.getPlayer();
     }
 
-    private void restartGame(){
+    private void restartGame() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + currentRoom.getRoomNumber() + ".txt"));
+        levelMoves = 0; // NOVO
+        updateGUI();
+    }
+
+
+    private int elapsedSeconds() {
+        return (int) ((System.currentTimeMillis() - startTime) / 1000);
+    }
+
+    private void updateStatusBar() {
+        ImageGUI.getInstance().setStatusMessage(
+                "Nivel " + currentRoom.getRoomNumber()
+                        + " | Movimentos: " + levelMoves
+                        + " | Total: " + totalMoves
+                        + " | Tempo: " + elapsedSeconds() + " s");
+    }
+
+    private void endGame() {
+        int seconds = elapsedSeconds();
+        String name = ImageGUI.getInstance().showInputDialog("Fim do jogo",
+                "Tempo: " + seconds + " s, movimentos: " + totalMoves + "\nO teu nome:");
+        if (name == null || name.trim().isEmpty()) {
+            name = "Anonimo";
+        }
+        highScores.add(new Score(name.trim(), seconds, totalMoves));
+        ImageGUI.getInstance().showMessage("Highscores", highScores.toDisplayString());
+
+        levelMoves = 0;
+        totalMoves = 0;
+        startTime = System.currentTimeMillis();
+        lastTickProcessed = ImageGUI.getInstance().getTicks();
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI();
     }
 }
-
-
