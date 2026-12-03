@@ -14,7 +14,7 @@ public class Bomb extends GameObject implements Solid, Movable{
     private boolean bombIsActive=false;
 
     public Bomb(Point2D position, Room currentRoom){
-        super(position, 1, currentRoom);
+        super(position, 2, currentRoom);
     }
 
 

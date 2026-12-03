@@ -42,7 +42,7 @@ public class Room {
         return boxIsMove;
     }
 
-    public boolean isBoxStop(){
+    public boolean isBoxStop() {
         return boxIsStop;
     }
 
@@ -143,6 +143,10 @@ public class Room {
                     case "wordStop":
                         r.addObject(new Word(position, STOP, r));
                         break;
+
+                    case "acid":
+                        r.addObject(new Acid(position, r));
+                        break;
                 }
             }
             scan.close();
@@ -197,6 +201,28 @@ public class Room {
             }
 
             if (object instanceof Box && this.boxIsWin) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean positionIsHole(Point2D holePos) {
+        List<ImageTile> objectsInPos = this.getObjectsInAPosition(holePos);
+
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Hole) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean positionIsAcid(Point2D position){
+        List<ImageTile> objectsInPos = this.getObjectsInAPosition(position);
+
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Acid) {
                 return true;
             }
         }
@@ -305,20 +331,20 @@ public class Room {
         player.move(d);
     }
 
-    public void explosion(Point2D bombPosition){
-        Point2D initPos = new Point2D(bombPosition.getX()-1, bombPosition.getY()-1);
-        for(int i=initPos.getY() ; i<initPos.getY()+3 ; i++){
-            for(int j=initPos.getX() ; j<initPos.getX()+3 ; j++){
-                Point2D currentPos = new Point2D(j,i);
+    public void explosion(Point2D bombPosition) {
+        Point2D initPos = new Point2D(bombPosition.getX() - 1, bombPosition.getY() - 1);
+        for (int i = initPos.getY(); i < initPos.getY() + 3; i++) {
+            for (int j = initPos.getX(); j < initPos.getX() + 3; j++) {
+                Point2D currentPos = new Point2D(j, i);
                 List<ImageTile> objectsInPos = getObjectsInAPosition(currentPos);
-                for(ImageTile object : objectsInPos){
-                    if(object.getLayer() > 0){
-                        if(object instanceof Wall){
+                for (ImageTile object : objectsInPos) {
+                    if (object.getLayer() > 0) {
+                        if (object instanceof Wall) {
                             this.objects.remove(object);
                             this.objects.add(new CrackedWall(currentPos));
-                        }else if(object instanceof Baba) {
-                            isPlayerDead=true;
-                        }else{
+                        } else if (object instanceof Baba) {
+                            isPlayerDead = true;
+                        } else {
                             this.objects.remove(object);
                         }
                     }
@@ -327,38 +353,92 @@ public class Room {
         }
     }
 
-    public boolean positionIsBomb(Point2D bombPos){
+    public boolean positionIsBomb(Point2D bombPos) {
         List<ImageTile> objectsInPos = getObjectsInAPosition(bombPos);
-        for(ImageTile object : objectsInPos){
-            if(object instanceof Bomb){
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Bomb) {
                 return true;
             }
         }
         return false;
     }
 
-    public void processTickForBomb(){
+    public void processTickForBomb() {
         List<Bomb> bombs = new ArrayList<>();
-        for(ImageTile object : this.objects){
-            if(object instanceof Bomb){
+        for (ImageTile object : this.objects) {
+            if (object instanceof Bomb) {
                 bombs.add((Bomb) object);
             }
         }
-        for(Bomb bomb : bombs){
-            if(bomb.isActive()){
+        for (Bomb bomb : bombs) {
+            if (bomb.isActive()) {
                 bomb.subBombCount();
-                if(bomb.getBombCount()<=0){
+                if (bomb.getBombCount() <= 0) {
                     this.explosion(bomb.getPosition());
                 }
             }
         }
     }
 
-    public boolean isPlayerDead(){
-        if(boxIsStop && boxIsMove || boxIsMove && boxIsWin){
+    public boolean isPlayerDead() {
+        if (boxIsStop && boxIsMove || boxIsMove && boxIsWin) {
             return true;
         }
         return this.isPlayerDead;
+    }
+
+    public void setPlayerDead() {
+        isPlayerDead = true;
+    }
+
+    public boolean positionIsOpenHole(Point2D holePos) {
+        if (this.positionIsHole(holePos)) {
+            if (this.positionIsBox(holePos)) {
+                return false;
+            }else{
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean positionIsBox(Point2D boxPos) {
+        List<ImageTile> objectsInPos = getObjectsInAPosition(boxPos);
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Box) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<Hole> getAllHoles() {
+        List<Hole> holes = new ArrayList<>();
+        for (ImageTile object : this.objects) {
+            if (object instanceof Hole) {
+                holes.add((Hole) object);
+            }
+        }
+        return holes;
+    }
+
+    public void removeWhenHole() {
+        List<Hole> holes = getAllHoles();
+
+        for (Hole hole : holes) {
+            if (positionIsOpenHole(hole.getPosition())) {
+                List<ImageTile> objectsInPos = this.getObjectsInAPosition(hole.getPosition());
+                for (ImageTile object : objectsInPos) {
+                    if (!(object instanceof Hole || object instanceof Dirt)) {
+                        this.objects.remove(object);
+                    }
+                }
+            }
+        }
+    }
+
+    public void removeObject(Object object){
+        objects.remove(object);
     }
 
 

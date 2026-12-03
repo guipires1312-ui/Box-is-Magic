@@ -11,7 +11,7 @@ import java.util.List;
 
 public class Flag extends GameObject implements Win, Movable, Solid{
     public Flag(Point2D position, Room currentRoom){
-        super(position, 1, currentRoom);
+        super(position, 2, currentRoom);
     }
 
     public String getName(){

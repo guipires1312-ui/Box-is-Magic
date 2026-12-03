@@ -11,7 +11,7 @@ import java.util.List;
 
 public class Rock extends GameObject implements Solid, Movable {
     public Rock(Point2D position, Room currentRoom) {
-        super(position, 1, currentRoom);
+        super(position, 2, currentRoom);
     }
 
     public String getName() {
@@ -23,6 +23,11 @@ public class Rock extends GameObject implements Solid, Movable {
         Point2D rockPosition = this.getPosition();
         Vector2D direction = d.asVector();
         Point2D rockFinalPosition = rockPosition.plus(direction);
+
+        if(currentRoom.positionIsAcid(rockFinalPosition)){
+            currentRoom.removeObject(this);
+            return;
+        }
 
         if( currentRoom.positionIsMovable(rockFinalPosition)){
             List<ImageTile> objects = currentRoom.getObjectsInAPosition(rockFinalPosition);

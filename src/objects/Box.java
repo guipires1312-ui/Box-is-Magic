@@ -9,11 +9,10 @@ import pt.iscte.poo.utils.Vector2D;
 import java.util.List;
 
 public class Box extends GameObject implements Solid, Movable {
-    private boolean boxIsMovable;
 
 
     public Box(Point2D position, Room currentRoom) {
-        super(position, 1, currentRoom);
+        super(position, 2, currentRoom);
     }
 
     public String getName() {
@@ -44,6 +43,9 @@ public class Box extends GameObject implements Solid, Movable {
 
     @Override
     public boolean isMovable() {
+        if(currentRoom.positionIsHole(this.getPosition())){
+            return false;
+        }
         return currentRoom.isBoxMove();
     }
 

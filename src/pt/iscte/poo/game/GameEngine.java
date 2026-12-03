@@ -72,6 +72,8 @@ public class GameEngine implements Observer {
         if (currentRoom.isPlayerDead()) {
             restartGame();
         }
+
+        currentRoom.removeWhenHole();
         ImageGUI.getInstance().update();
     }
 

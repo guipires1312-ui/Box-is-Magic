@@ -1,0 +1,21 @@
+15,9
+XXXXXXXXXXXXXXX
+X             X
+X             X
+X         H   X
+X             X
+X             X
+X             X
+X             X
+XXXXXXXXXXXXXXX
+
+baba,7,7,u
+rock,2,6
+acid,2,5
+rock,2,4
+acid,6,4
+rock,10,6
+acid,10,5
+acid,13,1
+rock,13,2
+flag,7,1

@@ -28,7 +28,7 @@ public class Word extends GameObject implements Movable, Solid{
     }
 
     public Word(Point2D position, WordList word, Room currentRoom){
-        super(position , 1, currentRoom);
+        super(position , 2, currentRoom);
         this.word=word;
     }
 

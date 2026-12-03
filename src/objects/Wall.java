@@ -6,7 +6,7 @@ import pt.iscte.poo.utils.Point2D;
 public class Wall extends GameObject implements Solid{
 
     public Wall(Point2D position){
-        super(position, 1);
+        super(position, 2);
     }
 
     public String getName(){
