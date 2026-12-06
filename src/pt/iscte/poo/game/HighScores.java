@@ -15,10 +15,12 @@ public class HighScores {
 
     private List<Score> scores = new ArrayList<>();
 
+    // Construtor que inicializa a lista de pontuacoes e carrega os dados do ficheiro
     public HighScores() {
         load();
     }
 
+    // Carrega e ordena as pontuacoes guardadas no ficheiro de texto
     private void load() {
         File f = new File(FILE_NAME);
         if (!f.exists()) {
@@ -42,10 +44,12 @@ public class HighScores {
         Collections.sort(scores);
     }
 
+    // Cria e adiciona uma nova pontuacao a lista atraves do nome, tempo e movimentos
     public void add(String name, int seconds, int moves) {
         add(new Score(name, seconds, moves));
     }
 
+    // Adiciona uma pontuacao a lista, ordena, limita ao top 10 e guarda no ficheiro
     private void add(Score s) {
         scores.add(s);
         Collections.sort(scores);
@@ -55,6 +59,7 @@ public class HighScores {
         save();
     }
 
+    // Guarda a lista atual de pontuacoes no ficheiro de texto
     private void save() {
         try (PrintWriter pw = new PrintWriter(FILE_NAME)) {
             for (Score s : scores) {
@@ -65,6 +70,7 @@ public class HighScores {
         }
     }
 
+    // Devolve uma string formatada com o top 10 das melhores pontuacoes
     public String toDisplayString() {
         StringBuilder sb = new StringBuilder("TOP 10\n\n");
         int pos = 1;

@@ -33,12 +33,47 @@ public class Room {
         objects = new ArrayList<>();
     }
 
-    private void setName(String name) {
-        roomName = name;
+    //A partir daqui até a linha 91 todos os metodos sao getters, dai nao vi necessidade de comentar um a um
+    public String getDeathReason() {
+        return deathReason;
     }
 
     public String getName() {
         return roomName;
+    }
+
+    public int getRoomNumber() {
+        String nameWithoutTXT = roomName.substring(0, roomName.length() - 4);
+        return Integer.parseInt(nameWithoutTXT.substring(4));
+    }
+
+    public Baba getPlayer() {
+        return player;
+    }
+
+    public List<ImageTile> getObjects() {
+        return objects;
+    }
+
+    public List<ImageTile> getObjectsInAPosition(Point2D position) {
+        List<ImageTile> objects = this.getObjects();
+        List<ImageTile> objectsAtPosition = new ArrayList<>();
+        for (ImageTile object : objects) {
+            if (object.getPosition().equals(position)) {
+                objectsAtPosition.add(object);
+            }
+        }
+        return objectsAtPosition;
+    }
+
+    private List<Hole> getAllHoles() {
+        List<Hole> holes = new ArrayList<>();
+        for (ImageTile object : this.objects) {
+            if (object instanceof Hole) {
+                holes.add((Hole) object);
+            }
+        }
+        return holes;
     }
 
     public boolean isBoxMove() {
@@ -49,19 +84,147 @@ public class Room {
         return boxIsStop;
     }
 
-    public int getRoomNumber() {
-        String nameWithoutTXT = roomName.substring(0, roomName.length() - 4);
-        return Integer.parseInt(nameWithoutTXT.substring(4));
+    public boolean isWon() {
+        return isWon;
     }
 
+    //Até aqui sao getters
+
+    //Este metodo verifica se a posicao está dentro da grelha
+    public boolean positionIsInsideGrid(Point2D p) {
+        return p.getX() >= 0 && p.getX() < width && p.getY() >= 0 && p.getY() < height;
+    }
+
+    //Verfica se nesta posicao existe algum objeto que seja intransponivel
+    public boolean positionIsStop(Point2D position) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+        for (ImageTile object : objects) {
+            if (object instanceof Solid && ((Solid) object).isSolid()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se existe algum objeto que seja movivel
+    public boolean positionIsMovable(Point2D position) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+        for (ImageTile object : objects) {
+            if (object instanceof Movable && ((Movable) object).isMovable()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se nesta posicao existe uma bandeira ou se a regra boxiswin esta ativa e se é uma box
+    public boolean positionIsWin(Point2D position) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+        for (ImageTile object : objects) {
+            if (object instanceof Win) {
+                return true;
+            }
+
+            if (object instanceof Box && this.boxIsWin) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica apena se a posicao é um objeto Hole
+    public boolean positionIsHole(Point2D holePos) {
+        List<ImageTile> objectsInPos = this.getObjectsInAPosition(holePos);
+
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Hole) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se a posicao é um acido
+    public boolean positionIsAcid(Point2D position) {
+        List<ImageTile> objectsInPos = this.getObjectsInAPosition(position);
+
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Acid) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se a posicao é um buraco sem uma caixa por cima
+    public boolean positionIsOpenHole(Point2D holePos) {
+        if (this.positionIsHole(holePos)) {
+            if (this.positionIsBox(holePos)) {
+                return false;
+            } else {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se na posicao existe uma caixa
+    public boolean positionIsBox(Point2D boxPos) {
+        List<ImageTile> objectsInPos = getObjectsInAPosition(boxPos);
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Box) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifica se existe a palavra passada como argumento numa certa posicao
+    private boolean hasWord(Point2D position, Word.WordList type) {
+        List<ImageTile> objects = getObjectsInAPosition(position);
+
+        for (ImageTile object : objects) {
+            if (object instanceof Word) {
+                Word objectWord = (Word) object;
+                if (objectWord.getWord() == type) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    //Verifica se esta posicao e uma bomba
+    public boolean positionIsBomb(Point2D bombPos) {
+        List<ImageTile> objectsInPos = getObjectsInAPosition(bombPos);
+        for (ImageTile object : objectsInPos) {
+            if (object instanceof Bomb) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Verifca se duas regras incompativeis estao ativas ao mesmo tempo e caso estejam
+    // mudam o estado do jogador para morto e devolvem o estado do player(morto ou vivo)
+    public boolean isPlayerDead() {
+        if (boxIsStop && boxIsMove || boxIsMove && boxIsWin) {
+            setPlayerDead("Two incompatible rules were active at the same time");
+        }
+        return this.isPlayerDead;
+    }
+
+    //Altera o atributo name do objeto room
+    private void setName(String name) {
+        roomName = name;
+    }
+
+    //Adiciona um objeto a lista de objetos do nivel
     public void addObject(ImageTile obj) {
         objects.add(obj);
     }
 
-    public List<ImageTile> getObjects() {
-        return objects;
-    }
-
+    //É a funcao que le os ficheiros de texto que definem os niveis e a partir deles criam o objeto room
     public static Room readRoom(File f) {
         Room r = new Room();
         r.setName(f.getName());
@@ -170,78 +333,7 @@ public class Room {
         return r;
     }
 
-    public Baba getPlayer() {
-        return player;
-    }
-
-    public List<ImageTile> getObjectsInAPosition(Point2D position) {
-        List<ImageTile> objects = this.getObjects();
-        List<ImageTile> objectsAtPosition = new ArrayList<>();
-        for (ImageTile object : objects) {
-            if (object.getPosition().equals(position)) {
-                objectsAtPosition.add(object);
-            }
-        }
-        return objectsAtPosition;
-    }
-
-    public boolean positionIsStop(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-        for (ImageTile object : objects) {
-            if (object instanceof Solid && ((Solid) object).isSolid()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean positionIsMovable(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-        for (ImageTile object : objects) {
-            if (object instanceof Movable && ((Movable) object).isMovable()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean positionIsWin(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-        for (ImageTile object : objects) {
-            if (object instanceof Win) {
-                return true;
-            }
-
-            if (object instanceof Box && this.boxIsWin) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean positionIsHole(Point2D holePos) {
-        List<ImageTile> objectsInPos = this.getObjectsInAPosition(holePos);
-
-        for (ImageTile object : objectsInPos) {
-            if (object instanceof Hole) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean positionIsAcid(Point2D position) {
-        List<ImageTile> objectsInPos = this.getObjectsInAPosition(position);
-
-        for (ImageTile object : objectsInPos) {
-            if (object instanceof Acid) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-
+    //E a funcao que verifica se alguma regra esta ativa e caso esteja muda o atributo da classe room correspondente a essa regra para true
     public void checkRules() {
         boxIsWin = false;
         boxIsStop = false;
@@ -275,32 +367,17 @@ public class Room {
         }
     }
 
-    private boolean hasWord(Point2D position, Word.WordList type){
-        List<ImageTile> objects = getObjectsInAPosition(position);
-
-        for (ImageTile object : objects) {
-            if (object instanceof Word) {
-                Word objectWord = (Word) object;
-                if (objectWord.getWord() == type) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
+    //Altera o estado do atributo isWon para true
     public void setWon() {
         isWon = true;
     }
 
-    public boolean isWon() {
-        return isWon;
-    }
-
+    //Encarrega se apenas de chamar a funcao move da classe baba onde esta toda a logica do que acontece quando o baba se move para a posicao seguinte
     public void movePlayer(Direction d) {
         player.move(d);
     }
 
+    //Esta funcao remove todos os objetos que devem ser removidos quando uma bomba explode
     public void explosion(Point2D bombPosition) {
         Point2D initPos = new Point2D(bombPosition.getX() - 1, bombPosition.getY() - 1);
         for (int i = initPos.getY(); i < initPos.getY() + 3; i++) {
@@ -324,16 +401,7 @@ public class Room {
         checkRules();
     }
 
-    public boolean positionIsBomb(Point2D bombPos) {
-        List<ImageTile> objectsInPos = getObjectsInAPosition(bombPos);
-        for (ImageTile object : objectsInPos) {
-            if (object instanceof Bomb) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+    //Atualiza o contador das bombas ativas na sala e aciona a explosao quando chega a zero.
     public void processTickForBomb() {
         List<Bomb> bombs = new ArrayList<>();
         for (ImageTile object : this.objects) {
@@ -351,53 +419,13 @@ public class Room {
         }
     }
 
-    public boolean isPlayerDead() {
-        if (boxIsStop && boxIsMove || boxIsMove && boxIsWin) {
-            setPlayerDead("Two incompatible rules were active at the same time");
-        }
-        return this.isPlayerDead;
-    }
-
+    //Marca o jogador como morto e regista o motivo da morte.
     public void setPlayerDead(String reason) {
-        this.deathReason=reason;
+        this.deathReason = reason;
         isPlayerDead = true;
     }
 
-    public String getDeathReason(){
-        return deathReason;
-    }
-
-    public boolean positionIsOpenHole(Point2D holePos) {
-        if (this.positionIsHole(holePos)) {
-            if (this.positionIsBox(holePos)) {
-                return false;
-            } else {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean positionIsBox(Point2D boxPos) {
-        List<ImageTile> objectsInPos = getObjectsInAPosition(boxPos);
-        for (ImageTile object : objectsInPos) {
-            if (object instanceof Box) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private List<Hole> getAllHoles() {
-        List<Hole> holes = new ArrayList<>();
-        for (ImageTile object : this.objects) {
-            if (object instanceof Hole) {
-                holes.add((Hole) object);
-            }
-        }
-        return holes;
-    }
-
+    //Remove os objetos que caem em buracos abertos na sala.
     public void removeWhenHole() {
         List<Hole> holes = getAllHoles();
 
@@ -413,10 +441,12 @@ public class Room {
         }
     }
 
+    //Remove um objeto da lista de objetos da sala.
     public void removeObject(Object object) {
         objects.remove(object);
     }
 
+    //chama a funcao Move da classe ghost para todos os fantasmas da sala na direcao oposta ao movimento do jogador.
     public void ghostMove(Direction babaOppositeDir) {
         List<Ghost> ghosts = new ArrayList<>();
 
@@ -432,10 +462,7 @@ public class Room {
 
     }
 
-    public boolean positionIsInsideGrid(Point2D p) {
-        return p.getX() >= 0 && p.getX() < width && p.getY() >= 0 && p.getY() < height;
-    }
-
+    //Verifica se algum fantasma colidiu com o jogador ou com a bandeira, marcando o jogador como morto.
     public void checkGhostCollisions() {
         for (ImageTile obj : objects) {
             if (obj instanceof Ghost) {

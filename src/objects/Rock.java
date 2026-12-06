@@ -18,6 +18,7 @@ public class Rock extends MovableObject{
         return "rock";
     }
 
+    //so devolve true se a posicao nao for um acido caso seja remove a pedra
     @Override
     public boolean beforeMove(Point2D finalPosition) {
 

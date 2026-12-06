@@ -14,18 +14,22 @@ public class Ghost extends GameObject {
 
     private String direction = "r";
 
+    // Construtor que inicializa o fantasma com posicao, camada e sala atual
     public Ghost(Point2D ghostPos, Room room) {
         super(ghostPos, 2, room);
     }
 
+    // Devolve o nome da imagem do fantasma de acordo com a sua direcao atual
     public String getName() {
         return "ghost-" + direction;
     }
 
+    // Define a direcao para onde o fantasma esta virado
     public void setDirection(String d) {
         direction = d;
     }
 
+    // Move o fantasma na direcao indicada, empurra objetos moveis e verifica colisoes com a bandeira ou o jogador
     public void move(Direction dir) {
         this.direction = directionToString(dir);
         Point2D ghostPosition = this.getPosition();

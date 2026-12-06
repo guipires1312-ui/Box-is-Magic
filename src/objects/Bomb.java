@@ -8,34 +8,40 @@ import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
 
-public class Bomb extends MovableObject{
+public class Bomb extends MovableObject {
 
-    private int bombCount=10;
-    private boolean bombIsActive=false;
+    private int bombCount = 10;
+    private boolean bombIsActive = false;
 
-    public Bomb(Point2D position, Room currentRoom){
+    // Construtor que inicializa a bomba com posicao, sala atual e camada
+    public Bomb(Point2D position, Room currentRoom) {
         super(position, currentRoom, 2);
     }
 
 
+    // Devolve o nome da imagem da bomba
     @Override
-    public String getName(){
+    public String getName() {
         return "bomb";
     }
 
-    public void setBombIsActive(){
-        this.bombIsActive=true;
+    // Ativa o rastilho da bomba
+    public void setBombIsActive() {
+        this.bombIsActive = true;
     }
 
-    public boolean isActive(){
+    // Indica se a bomba esta ativa
+    public boolean isActive() {
         return bombIsActive;
     }
 
-    public void subBombCount(){
+    // Decrementa em uma unidade o contador para a explosao da bomba
+    public void subBombCount() {
         bombCount--;
     }
 
-    public int getBombCount(){
+    // Devolve o valor atual do contador da bomba
+    public int getBombCount() {
         return bombCount;
     }
 
