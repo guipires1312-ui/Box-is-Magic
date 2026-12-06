@@ -394,7 +394,7 @@ public class Room {
 
     public boolean isPlayerDead() {
         if (boxIsStop && boxIsMove || boxIsMove && boxIsWin) {
-            return true;
+            setPlayerDead("Two incompatible rules were active at the same time");
         }
         return this.isPlayerDead;
     }

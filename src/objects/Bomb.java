@@ -8,50 +8,19 @@ import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
 
-public class Bomb extends GameObject implements Solid, Movable{
+public class Bomb extends MovableObject{
 
     private int bombCount=10;
     private boolean bombIsActive=false;
 
     public Bomb(Point2D position, Room currentRoom){
-        super(position, 2, currentRoom);
+        super(position, currentRoom, 2);
     }
 
 
+    @Override
     public String getName(){
         return "bomb";
-    }
-
-    @Override
-    public boolean isMovable(){
-        return true;
-    }
-
-    @Override
-    public boolean isSolid(){
-        return true;
-    }
-
-    @Override
-    public void move(Direction d) {
-        Point2D bombPosition = this.getPosition();
-        Vector2D direction = d.asVector();
-        Point2D bombFinalPosition = bombPosition.plus(direction);
-
-        if( currentRoom.positionIsMovable(bombFinalPosition)){
-            List<ImageTile> objects = currentRoom.getObjectsInAPosition(bombFinalPosition);
-            Movable bomb=null;
-            for(ImageTile object : objects){
-                if (object instanceof Movable){
-                    bomb= (Movable) object;
-                }
-            }
-            bomb.move(d);
-        }
-
-        if (!currentRoom.positionIsStop(bombFinalPosition)) {
-            position = bombFinalPosition;
-        }
     }
 
     public void setBombIsActive(){

@@ -23,7 +23,7 @@ public class GameEngine implements Observer {
     private final HighScores highScores = new HighScores();
 
     private GameEngine() {
-        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room7.txt"));
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI();
         updateStatusBar();
     }

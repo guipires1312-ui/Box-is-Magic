@@ -9,9 +9,9 @@ import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
 
-public class Rock extends GameObject implements Solid, Movable {
+public class Rock extends MovableObject{
     public Rock(Point2D position, Room currentRoom) {
-        super(position, 2, currentRoom);
+        super(position, currentRoom, 2);
     }
 
     public String getName() {
@@ -19,41 +19,12 @@ public class Rock extends GameObject implements Solid, Movable {
     }
 
     @Override
-    public void move(Direction d) {
-        Point2D rockPosition = this.getPosition();
-        Vector2D direction = d.asVector();
-        Point2D rockFinalPosition = rockPosition.plus(direction);
+    public boolean beforeMove(Point2D finalPosition) {
 
-        if(currentRoom.positionIsAcid(rockFinalPosition)){
+        if(currentRoom.positionIsAcid(finalPosition)){
             currentRoom.removeObject(this);
-            return;
+            return false;
         }
-
-        if( currentRoom.positionIsMovable(rockFinalPosition)){
-            List<ImageTile> objects = currentRoom.getObjectsInAPosition(rockFinalPosition);
-            Movable rock=null;
-            for(ImageTile object : objects){
-                if (object instanceof Movable){
-                    rock= (Movable) object;
-                }
-            }
-            rock.move(d);
-        }
-
-        if (!currentRoom.positionIsStop(rockFinalPosition)) {
-            position = rockFinalPosition;
-        }
-    }
-
-    @Override
-    public boolean isMovable(){
         return true;
     }
-
-    @Override
-    public boolean isSolid(){
-        return true;
-    }
-
-
 }

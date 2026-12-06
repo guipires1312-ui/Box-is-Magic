@@ -8,37 +8,15 @@ import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
 
-public class Box extends GameObject implements Solid, Movable {
+public class Box extends MovableObject {
 
 
     public Box(Point2D position, Room currentRoom) {
-        super(position, 2, currentRoom);
+        super(position, currentRoom, 2);
     }
 
     public String getName() {
         return "box";
-    }
-
-    @Override
-    public void move(Direction d) {
-        Point2D boxPosition = this.getPosition();
-        Vector2D direction = d.asVector();
-        Point2D boxFinalPosition = boxPosition.plus(direction);
-
-        if (currentRoom.positionIsMovable(boxFinalPosition)) {
-            List<ImageTile> objects = currentRoom.getObjectsInAPosition(boxFinalPosition);
-            Movable movable = null;
-            for (ImageTile object : objects) {
-                if (object instanceof Movable) {
-                    movable = (Movable) object;
-                }
-            }
-            movable.move(d);
-        }
-
-        if (!currentRoom.positionIsStop(boxFinalPosition)) {
-            position = boxFinalPosition;
-        }
     }
 
     @Override
