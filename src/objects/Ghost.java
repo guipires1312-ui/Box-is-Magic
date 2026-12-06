@@ -37,6 +37,10 @@ public class Ghost extends GameObject {
         }
 
         for (ImageTile object : currentRoom.getObjectsInAPosition(ghostFinalPosition)) {
+            if (object instanceof Flag) {
+                currentRoom.setPlayerDead("Ghost touched the flag");
+            }
+
             if (object instanceof Movable && ((Movable) object).isMovable()) {
                 ((Movable) object).move(dir);
             }

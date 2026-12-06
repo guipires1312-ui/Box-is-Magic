@@ -258,16 +258,16 @@ public class Room {
                     Point2D downPos = is.getPosition().plus(DOWN.asVector());
 
 //Verifica BoxIsWin
-                    if (hasWordBox(leftPos) && hasWordWin(rightPos) || hasWordBox(upPos) && hasWordWin(downPos)) {
+                    if (hasWord(leftPos, BOX) && hasWord(rightPos, WIN) || hasWord(upPos, BOX) && hasWord(downPos, WIN)) {
                         boxIsWin = true;
                     }
 
 //Verifica BoxIsMove
-                    if (hasWordBox(leftPos) && hasWordMove(rightPos) || hasWordBox(upPos) && hasWordMove(downPos)) {
+                    if (hasWord(leftPos, BOX) && hasWord(rightPos, MOVE) || hasWord(upPos, BOX) && hasWord(downPos, MOVE)) {
                         boxIsMove = true;
                     }
 //Verifica BoxIsStop
-                    if (hasWordBox(leftPos) && hasWordStop(rightPos) || hasWordBox(upPos) && hasWordStop(downPos)) {
+                    if (hasWord(leftPos, BOX) && hasWord(rightPos, STOP) || hasWord(upPos, BOX) && hasWord(downPos, STOP)) {
                         boxIsStop = true;
                     }
                 }
@@ -275,55 +275,13 @@ public class Room {
         }
     }
 
-    public boolean hasWordBox(Point2D position) {
+    private boolean hasWord(Point2D position, Word.WordList type){
         List<ImageTile> objects = getObjectsInAPosition(position);
 
         for (ImageTile object : objects) {
             if (object instanceof Word) {
                 Word objectWord = (Word) object;
-                if (objectWord.getWord() == BOX) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public boolean hasWordWin(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-
-        for (ImageTile object : objects) {
-            if (object instanceof Word) {
-                Word objectWord = (Word) object;
-                if (objectWord.getWord() == WIN) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public boolean hasWordMove(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-
-        for (ImageTile object : objects) {
-            if (object instanceof Word) {
-                Word objectWord = (Word) object;
-                if (objectWord.getWord() == MOVE) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public boolean hasWordStop(Point2D position) {
-        List<ImageTile> objects = getObjectsInAPosition(position);
-
-        for (ImageTile object : objects) {
-            if (object instanceof Word) {
-                Word objectWord = (Word) object;
-                if (objectWord.getWord() == STOP) {
+                if (objectWord.getWord() == type) {
                     return true;
                 }
             }
@@ -363,6 +321,7 @@ public class Room {
                 }
             }
         }
+        checkRules();
     }
 
     public boolean positionIsBomb(Point2D bombPos) {
@@ -475,5 +434,17 @@ public class Room {
 
     public boolean positionIsInsideGrid(Point2D p) {
         return p.getX() >= 0 && p.getX() < width && p.getY() >= 0 && p.getY() < height;
+    }
+
+    public void checkGhostCollisions() {
+        for (ImageTile obj : objects) {
+            if (obj instanceof Ghost) {
+                for (ImageTile target : getObjectsInAPosition(obj.getPosition())) {
+                    if (target instanceof Baba || target instanceof Flag) {
+                        setPlayerDead("Ghost killed baba");
+                    }
+                }
+            }
+        }
     }
 }

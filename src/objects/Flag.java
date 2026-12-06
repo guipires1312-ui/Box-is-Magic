@@ -9,36 +9,13 @@ import pt.iscte.poo.utils.Vector2D;
 
 import java.util.List;
 
-public class Flag extends GameObject implements Win, Movable, Solid{
+public class Flag extends MovableObject implements Win{
     public Flag(Point2D position, Room currentRoom){
-        super(position, 2, currentRoom);
+        super(position, currentRoom, 2);
     }
 
     public String getName(){
         return "flag";
-    }
-
-    @Override
-    public void move(Direction d){
-        Point2D flagPosition = this.getPosition();
-        Vector2D direction = d.asVector();
-        Point2D flagFinalPosition = flagPosition.plus(direction);
-
-        if (currentRoom.positionIsStop(flagFinalPosition)) {
-           return;
-        }
-        position = flagFinalPosition;
-
-    }
-
-    @Override
-    public boolean isMovable(){
-        return true;
-    }
-
-    @Override
-    public boolean isSolid(){
-        return true;
     }
 
 

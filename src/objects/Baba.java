@@ -32,11 +32,16 @@ public class Baba extends GameObject {
         Point2D babaPosition = this.getPosition();
         Vector2D direction = d.asVector();
         Point2D babaFinalPosition = babaPosition.plus(direction);
+
+        if (!currentRoom.positionIsInsideGrid(babaFinalPosition)) {
+            return;
+        }
+
         List<ImageTile> objectsInThePosition = currentRoom.getObjectsInAPosition(babaFinalPosition);
 
-        if(currentRoom.positionIsHole(babaFinalPosition)){
-            if(currentRoom.positionIsOpenHole(babaFinalPosition)){
-                currentRoom.setPlayerDead("Felt into a hole");
+        if (currentRoom.positionIsHole(babaFinalPosition)) {
+            if (currentRoom.positionIsOpenHole(babaFinalPosition)) {
+                currentRoom.setPlayerDead("Fell into a hole");
             }
         }
 
@@ -44,17 +49,17 @@ public class Baba extends GameObject {
             currentRoom.setWon();
         }
 
-        if(currentRoom.positionIsBomb(babaFinalPosition)){
-            Bomb bomb=null;
-            for(ImageTile object : objectsInThePosition){
-                if(object instanceof Bomb){
-                    bomb=(Bomb) object;
+        if (currentRoom.positionIsBomb(babaFinalPosition)) {
+            Bomb bomb = null;
+            for (ImageTile object : objectsInThePosition) {
+                if (object instanceof Bomb) {
+                    bomb = (Bomb) object;
                 }
             }
             bomb.setBombIsActive();
         }
 
-        if(currentRoom.positionIsAcid(babaFinalPosition)){
+        if (currentRoom.positionIsAcid(babaFinalPosition)) {
             currentRoom.setPlayerDead("Was burnt by the acid!");
         }
 
@@ -65,17 +70,13 @@ public class Baba extends GameObject {
                     movable = (Movable) object;
                 }
             }
-                movable.move(d);
+            movable.move(d);
         }
 
         if (!currentRoom.positionIsStop(babaFinalPosition) && currentRoom.positionIsInsideGrid(babaFinalPosition)) {
-            currentRoom.ghostMove(d.opposite());
             position = babaFinalPosition;
-            for (ImageTile object : currentRoom.getObjectsInAPosition(position)) {
-                if (object instanceof Ghost) {
-                    currentRoom.setPlayerDead("Ghost killed baba");
-                }
-            }
+            currentRoom.ghostMove(d.opposite());
+            currentRoom.checkGhostCollisions();
         }
     }
 }

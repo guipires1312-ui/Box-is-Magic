@@ -10,6 +10,10 @@ X             X
 XXXXXXXXXXXXXXX
 
 baba,7,7,u
+wordBox,2,2
+wordIs,3,2
+wordMove,4,2
+box,5,5
 rock,2,6
 acid,2,5
 rock,2,4

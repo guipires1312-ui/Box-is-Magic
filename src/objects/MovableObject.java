@@ -26,11 +26,6 @@ public abstract class MovableObject extends GameObject implements Movable, Solid
             return;
         }
 
-        if(currentRoom.positionIsAcid(movableFinalPosition)){
-            currentRoom.removeObject(this);
-            return;
-        }
-
         if( currentRoom.positionIsMovable(movableFinalPosition)){
             List<ImageTile> objects = currentRoom.getObjectsInAPosition(movableFinalPosition);
             Movable movableObject=null;
@@ -42,7 +37,7 @@ public abstract class MovableObject extends GameObject implements Movable, Solid
             movableObject.move(d);
         }
 
-        if (!currentRoom.positionIsStop(movableFinalPosition)) {
+        if (!currentRoom.positionIsStop(movableFinalPosition) && currentRoom.positionIsInsideGrid(movableFinalPosition)) {
             position = movableFinalPosition;
         }
 
