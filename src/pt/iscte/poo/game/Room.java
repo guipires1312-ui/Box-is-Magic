@@ -25,6 +25,8 @@ public class Room {
     private boolean boxIsStop;
     private boolean isWon = false;
     private boolean isPlayerDead = false;
+    private int width;
+    private int height;
 
     public Room() {
         objects = new ArrayList<>();
@@ -69,6 +71,8 @@ public class Room {
             String[] parts = firstLine.split(",");
             int width = Integer.parseInt(parts[0]);
             int height = Integer.parseInt(parts[1]);
+            r.width = width;
+            r.height = height;
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     r.addObject(new Dirt(new Point2D(x, y)));
@@ -147,6 +151,13 @@ public class Room {
                     case "acid":
                         r.addObject(new Acid(position, r));
                         break;
+
+                    case "ghost":
+                        Ghost ghost = new Ghost(position, r);
+                        r.addObject(ghost);
+                        if (lineSplit.length > 3) {
+                            ghost.setDirection(lineSplit[3]);
+                        }
                 }
             }
             scan.close();
@@ -218,7 +229,7 @@ public class Room {
         return false;
     }
 
-    public boolean positionIsAcid(Point2D position){
+    public boolean positionIsAcid(Point2D position) {
         List<ImageTile> objectsInPos = this.getObjectsInAPosition(position);
 
         for (ImageTile object : objectsInPos) {
@@ -395,7 +406,7 @@ public class Room {
         if (this.positionIsHole(holePos)) {
             if (this.positionIsBox(holePos)) {
                 return false;
-            }else{
+            } else {
                 return true;
             }
         }
@@ -437,9 +448,26 @@ public class Room {
         }
     }
 
-    public void removeObject(Object object){
+    public void removeObject(Object object) {
         objects.remove(object);
     }
 
+    public void ghostMove(Direction babaOppositeDir) {
+        List<Ghost> ghosts = new ArrayList<>();
 
+        for (ImageTile object : this.objects) {
+            if (object instanceof Ghost) {
+                ghosts.add((Ghost) object);
+            }
+        }
+
+        for (Ghost ghost : ghosts) {
+            ghost.move(babaOppositeDir);
+        }
+
+    }
+
+    public boolean positionIsInsideGrid(Point2D p) {
+        return p.getX() >= 0 && p.getX() < width && p.getY() >= 0 && p.getY() < height;
+    }
 }

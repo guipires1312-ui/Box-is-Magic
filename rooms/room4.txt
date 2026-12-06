@@ -1,0 +1,18 @@
+13,9
+XXXXXXXXXXXXX
+X     X     X
+X           X
+X   H X     X
+XXX XXXXX XXX
+X     X     X
+X  HH       X
+X    HX     X
+XXXXXXXXXXXXX
+
+baba,5,6,r
+flag,3,7
+rock,2,2
+rock,2,6
+rock,3,5
+rock,10,1
+rock,11,1

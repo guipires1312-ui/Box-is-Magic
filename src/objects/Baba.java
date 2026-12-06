@@ -69,7 +69,13 @@ public class Baba extends GameObject {
         }
 
         if (!currentRoom.positionIsStop(babaFinalPosition)) {
+            currentRoom.ghostMove(d.opposite());
             position = babaFinalPosition;
+            for (ImageTile object : currentRoom.getObjectsInAPosition(position)) {
+                if (object instanceof Ghost) {
+                    currentRoom.setPlayerDead();
+                }
+            }
         }
     }
 }

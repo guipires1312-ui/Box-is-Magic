@@ -1,0 +1,23 @@
+15,9
+XXXXXXXXXXXXXXX
+X g  X     X  X
+X    X     X  X
+X    X     H  X
+x    X     X  X
+X    X     X  X
+X    X     Xg x
+X  g X    gX  X
+XXXXXXXXXXXXXXX
+
+baba,1,1,r
+ghost,13,7,l
+bomb,3,3
+rock,3,5
+box,8,3
+wordBox,7,2
+wordIs,8,2
+wordStop,9,2
+wordMove,9,5
+wordWin,6,7
+acid,12,3
+flag,13,3

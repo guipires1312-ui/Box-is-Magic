@@ -1,0 +1,18 @@
+13,9
+XXXXXXXXXXXXX
+X     X     X
+X           X
+X     X     X
+XXX XXXXX XXX
+X     X     X
+X    H    XXX
+X     X   X X
+XXXXXXXXXXXXX
+
+baba,3,6,r
+flag,11,7
+rock,7,1
+box,1,3
+wordBox,9,6
+wordIs,4,2
+wordWin,5,1
