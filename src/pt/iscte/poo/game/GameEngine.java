@@ -23,7 +23,7 @@ public class GameEngine implements Observer {
     private final HighScores highScores = new HighScores();
 
     private GameEngine() {
-        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room7.txt"));
         updateGUI();
         updateStatusBar();
     }
@@ -50,6 +50,10 @@ public class GameEngine implements Observer {
         if (ImageGUI.getInstance().wasKeyPressed()) {
             int k = ImageGUI.getInstance().keyPressed();
 
+            if(k == KeyEvent.VK_R ){
+                restartGame();
+            }
+
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
                 levelMoves++;
@@ -68,6 +72,7 @@ public class GameEngine implements Observer {
             processTick();
         }
         if (currentRoom.isPlayerDead()) {
+            ImageGUI.getInstance().showMessage("Baba dead", currentRoom.getDeathReason());
             restartGame();
         }
 
@@ -108,7 +113,8 @@ public class GameEngine implements Observer {
                 "Nivel " + currentRoom.getRoomNumber()
                         + " | Movimentos: " + levelMoves
                         + " | Total: " + totalMoves
-                        + " | Tempo: " + elapsedSeconds() + " s");
+                        + " | Tempo: " + elapsedSeconds() + " s"
+                        + " | reiniciar o nível: R ");
     }
 
     private void endGame() {

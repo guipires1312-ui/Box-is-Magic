@@ -52,7 +52,7 @@ public class Ghost extends GameObject {
 
 
         if (currentRoom.getPlayer().getPosition().equals(position)) {
-            currentRoom.setPlayerDead();
+            currentRoom.setPlayerDead("ghost killed baba");
         }
     }
 }

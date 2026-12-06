@@ -27,6 +27,7 @@ public class Room {
     private boolean isPlayerDead = false;
     private int width;
     private int height;
+    private String deathReason;
 
     public Room() {
         objects = new ArrayList<>();
@@ -354,7 +355,7 @@ public class Room {
                             this.objects.remove(object);
                             this.objects.add(new CrackedWall(currentPos));
                         } else if (object instanceof Baba) {
-                            isPlayerDead = true;
+                            setPlayerDead("Boom!");
                         } else {
                             this.objects.remove(object);
                         }
@@ -398,8 +399,13 @@ public class Room {
         return this.isPlayerDead;
     }
 
-    public void setPlayerDead() {
+    public void setPlayerDead(String reason) {
+        this.deathReason=reason;
         isPlayerDead = true;
+    }
+
+    public String getDeathReason(){
+        return deathReason;
     }
 
     public boolean positionIsOpenHole(Point2D holePos) {

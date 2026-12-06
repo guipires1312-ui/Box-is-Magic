@@ -36,7 +36,7 @@ public class Baba extends GameObject {
 
         if(currentRoom.positionIsHole(babaFinalPosition)){
             if(currentRoom.positionIsOpenHole(babaFinalPosition)){
-                currentRoom.setPlayerDead();
+                currentRoom.setPlayerDead("Felt into a hole");
             }
         }
 
@@ -55,7 +55,7 @@ public class Baba extends GameObject {
         }
 
         if(currentRoom.positionIsAcid(babaFinalPosition)){
-            currentRoom.setPlayerDead();
+            currentRoom.setPlayerDead("Was burnt by the acid!");
         }
 
         if (currentRoom.positionIsMovable(babaFinalPosition)) {
@@ -68,12 +68,12 @@ public class Baba extends GameObject {
                 movable.move(d);
         }
 
-        if (!currentRoom.positionIsStop(babaFinalPosition)) {
+        if (!currentRoom.positionIsStop(babaFinalPosition) && currentRoom.positionIsInsideGrid(babaFinalPosition)) {
             currentRoom.ghostMove(d.opposite());
             position = babaFinalPosition;
             for (ImageTile object : currentRoom.getObjectsInAPosition(position)) {
                 if (object instanceof Ghost) {
-                    currentRoom.setPlayerDead();
+                    currentRoom.setPlayerDead("Ghost killed baba");
                 }
             }
         }
